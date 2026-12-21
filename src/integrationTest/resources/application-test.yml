@@ -10,7 +10,7 @@ application:
     arn: dummy
     refresh-arn: dummy
 
-mongock:
+flamingock:
   enabled: false
 
 spring:
