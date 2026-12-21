@@ -1,5 +1,7 @@
 application:
   environment: local
+  mongock:
+    empty-origin-allowed: true
   queues:
     account-confirmed: ${local.sqs-path}/tis-trainee-actions-local-account-confirmed
     coj-received: ${local.sqs-path}/tis-trainee-actions-local-coj-received

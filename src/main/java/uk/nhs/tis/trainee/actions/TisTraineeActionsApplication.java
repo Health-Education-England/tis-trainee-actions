@@ -21,14 +21,18 @@
 
 package uk.nhs.tis.trainee.actions;
 
-import io.mongock.runner.springboot.EnableMongock;
+import io.flamingock.api.annotations.EnableFlamingock;
+import io.flamingock.support.mongock.annotations.MongockSupport;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 /**
  * An application for the management of trainee actions.
  */
-@EnableMongock
+@EnableFlamingock
+@MongockSupport(
+    targetSystem = "mongo-main",
+    emptyOriginAllowed = "${application.mongock.empty-origin-allowed:false}")
 @SpringBootApplication
 public class TisTraineeActionsApplication {
 

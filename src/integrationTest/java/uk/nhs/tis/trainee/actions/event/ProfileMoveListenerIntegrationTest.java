@@ -51,6 +51,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.containers.localstack.LocalStackContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -58,6 +59,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import uk.nhs.tis.trainee.actions.DockerImageNames;
 import uk.nhs.tis.trainee.actions.model.Action;
 import uk.nhs.tis.trainee.actions.model.ActionType;
+import uk.nhs.tis.trainee.actions.service.EventPublishingService;
 
 /**
  * Integration tests for the {@link ProfileMoveListener}.
@@ -65,6 +67,7 @@ import uk.nhs.tis.trainee.actions.model.ActionType;
 @SpringBootTest
 @Testcontainers
 public class ProfileMoveListenerIntegrationTest {
+
   private static final String FROM_TRAINEE_ID = UUID.randomUUID().toString();
   private static final String TO_TRAINEE_ID = UUID.randomUUID().toString();
 
@@ -108,6 +111,9 @@ public class ProfileMoveListenerIntegrationTest {
 
   @Autowired
   private MongoTemplate mongoTemplate;
+
+  @MockitoBean
+  private EventPublishingService eventPublishingService;
 
   @AfterEach
   void cleanUp() {
