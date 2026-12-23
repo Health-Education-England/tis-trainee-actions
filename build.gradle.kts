@@ -92,13 +92,13 @@ testing {
       }
     }
 
-    val test by getting(JvmTestSuite::class) {
+    getByName<JvmTestSuite>("test") {
       dependencies {
         annotationProcessor(libs.mapstruct.processor)
       }
     }
 
-    val integrationTest by registering(JvmTestSuite::class)  {
+    register<JvmTestSuite>("integrationTest") {
       dependencies {
         implementation("org.springframework.boot:spring-boot-testcontainers")
         implementation("org.testcontainers:junit-jupiter")
@@ -117,7 +117,7 @@ testing {
       }
     }
 
-    val integrationTestImplementation by configurations.getting {
+    configurations.getByName("integrationTestImplementation") {
       extendsFrom(configurations.implementation.get())
     }
   }
