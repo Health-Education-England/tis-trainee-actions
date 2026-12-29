@@ -28,13 +28,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static uk.nhs.tis.trainee.actions.event.Operation.LOAD;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.dto.AccountConfirmedEvent;
 import uk.nhs.tis.trainee.actions.service.ActionService;
 
@@ -62,7 +61,7 @@ class UserAccountListenerTest {
   }
 
   @Test
-  void shouldUpdateActions() throws JsonProcessingException {
+  void shouldUpdateActions() {
     String eventJson = """
         {
           "userId": "%s",

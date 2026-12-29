@@ -23,9 +23,9 @@ package uk.nhs.tis.trainee.actions.dto;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.time.LocalDate;
 import java.util.List;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import uk.nhs.tis.trainee.actions.dto.helpers.ConditionsOfJoiningDeserializer;
 import uk.nhs.tis.trainee.actions.dto.helpers.CurriculaDeserializer;
 

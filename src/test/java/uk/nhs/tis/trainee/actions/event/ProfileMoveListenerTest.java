@@ -25,18 +25,18 @@ package uk.nhs.tis.trainee.actions.event;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.service.ActionService;
 
 /**
  * Test for {@link ProfileMoveListener}.
  */
 class ProfileMoveListenerTest {
+
   private static final String FROM_TRAINEE_ID = UUID.randomUUID().toString();
   private static final String TO_TRAINEE_ID = UUID.randomUUID().toString();
 
@@ -55,7 +55,7 @@ class ProfileMoveListenerTest {
   }
 
   @Test
-  void shouldMoveProfileActions() throws JsonProcessingException {
+  void shouldMoveProfileActions() {
     String eventJson = """
         {
           "fromTraineeId": "%s",

@@ -21,7 +21,6 @@
 
 package uk.nhs.tis.trainee.actions.api;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
@@ -33,6 +32,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.core.JacksonException;
 import uk.nhs.tis.trainee.actions.api.util.AuthTokenUtil;
 import uk.nhs.tis.trainee.actions.dto.ActionDto;
 import uk.nhs.tis.trainee.actions.service.ActionService;
@@ -55,7 +55,8 @@ public class ActionResource {
    * Get available incomplete actions associated with the authenticated trainee.
    *
    * @param token The authentication token containing the trainee ID.
-   * @return A list of available incomplete actions associated with the trainee, may be empty.
+   * @return A list of available incomplete actions associated with the trainee, which may be empty,
+   *     or a bad request if the trainee ID is missing or the token payload cannot be read.
    */
   @GetMapping
   public ResponseEntity<List<ActionDto>> getTraineeActions(
@@ -70,7 +71,7 @@ public class ActionResource {
       if (traineeId == null) {
         return ResponseEntity.badRequest().build();
       }
-    } catch (IOException e) {
+    } catch (JacksonException e) {
       log.warn("Unable to read tisId from token.", e);
       return ResponseEntity.badRequest().build();
     }
@@ -86,7 +87,8 @@ public class ActionResource {
    *
    * @param token    The authentication token containing the trainee ID.
    * @param actionId The ID of the action to mark as completed.
-   * @return The completed action, or empty if the action was not found.
+   * @return The completed action, empty if the action was not found, or a bad request if the
+   *     trainee ID is missing or the token payload cannot be read.
    */
   @PostMapping("/{actionId}/complete")
   ResponseEntity<ActionDto> completeAction(@RequestHeader(HttpHeaders.AUTHORIZATION) String token,
@@ -101,7 +103,7 @@ public class ActionResource {
       if (traineeId == null) {
         return ResponseEntity.badRequest().build();
       }
-    } catch (IOException e) {
+    } catch (JacksonException e) {
       log.warn("Unable to read tisId from token.", e);
       return ResponseEntity.badRequest().build();
     }

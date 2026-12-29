@@ -22,16 +22,12 @@
 package uk.nhs.tis.trainee.actions.event;
 
 import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +35,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.dto.PlacementDto;
 import uk.nhs.tis.trainee.actions.service.ActionService;
 
@@ -63,7 +61,7 @@ class PlacementListenerTest {
   }
 
   @Test
-  void shouldThrowExceptionWhenSyncEventOperationNull() throws JsonProcessingException {
+  void shouldThrowExceptionWhenSyncEventOperationNull() {
     String eventJson = """
         {
           "record": {
@@ -82,8 +80,7 @@ class PlacementListenerTest {
 
   @ParameterizedTest
   @EnumSource(Operation.class)
-  void shouldThrowExceptionWhenSyncEventDataNull(Operation operation)
-      throws JsonProcessingException {
+  void shouldThrowExceptionWhenSyncEventDataNull(Operation operation) {
     String eventJson = """
         {
           "record": {
@@ -97,7 +94,7 @@ class PlacementListenerTest {
 
   @ParameterizedTest
   @EnumSource(Operation.class)
-  void shouldUpdateActionsWhenSyncEventValid(Operation operation) throws JsonProcessingException {
+  void shouldUpdateActionsWhenSyncEventValid(Operation operation) {
     String eventJson = """
         {
           "record": {

@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "uk.nhs.tis.trainee"
-version = "0.17.1"
+version = "0.17.2"
 
 configurations {
   compileOnly {
@@ -32,7 +32,8 @@ dependencies {
   // Spring Boot starters
   implementation("org.springframework.boot:spring-boot-starter-actuator")
   implementation("org.springframework.boot:spring-boot-starter-data-mongodb")
-  implementation("org.springframework.boot:spring-boot-starter-web")
+  implementation("org.springframework.boot:spring-boot-starter-restclient")
+  implementation("org.springframework.boot:spring-boot-starter-webmvc")
 
   // AWS
   implementation("io.awspring.cloud:spring-cloud-aws-starter-sns")
@@ -81,29 +82,23 @@ sonarqube {
 
 testing {
   suites {
-
-    configureEach {
-      if (this is JvmTestSuite) {
-        useJUnitJupiter()
-        dependencies {
-          implementation(project())
-          implementation("org.springframework.boot:spring-boot-starter-test")
-        }
-      }
-    }
-
     getByName<JvmTestSuite>("test") {
+      useJUnitJupiter()
       dependencies {
+        implementation("org.springframework.boot:spring-boot-starter-test")
         annotationProcessor(libs.mapstruct.processor)
       }
     }
 
     register<JvmTestSuite>("integrationTest") {
       dependencies {
+        implementation(project())
+        implementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+        implementation("org.springframework.boot:spring-boot-starter-data-mongodb-test")
         implementation("org.springframework.boot:spring-boot-testcontainers")
-        implementation("org.testcontainers:junit-jupiter")
-        implementation("org.testcontainers:localstack")
-        implementation("org.testcontainers:mongodb")
+        implementation("org.testcontainers:testcontainers-junit-jupiter")
+        implementation("org.testcontainers:testcontainers-localstack")
+        implementation("org.testcontainers:testcontainers-mongodb")
         implementation("org.awaitility:awaitility")
         implementation(libs.flamingock.springboot.test.support)
       }

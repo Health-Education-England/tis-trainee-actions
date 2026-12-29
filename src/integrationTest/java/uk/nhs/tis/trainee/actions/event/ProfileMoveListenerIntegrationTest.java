@@ -25,11 +25,7 @@ package uk.nhs.tis.trainee.actions.event;
 import static org.awaitility.Awaitility.await;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.testcontainers.containers.localstack.LocalStackContainer.Service.SQS;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import java.io.IOException;
 import java.time.Duration;
@@ -52,10 +48,13 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.containers.localstack.LocalStackContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.localstack.LocalStackContainer;
+import org.testcontainers.mongodb.MongoDBContainer;
+import software.amazon.awssdk.services.sqs.SqsClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.DockerImageNames;
 import uk.nhs.tis.trainee.actions.model.Action;
 import uk.nhs.tis.trainee.actions.model.ActionType;
@@ -81,12 +80,12 @@ public class ProfileMoveListenerIntegrationTest {
   @Container
   @ServiceConnection
   private static final MongoDBContainer mongoContainer = new MongoDBContainer(
-      DockerImageNames.MONGO);
+      DockerImageNames.MONGO).withReplicaSet();
 
   @Container
   private static final LocalStackContainer localstack = new LocalStackContainer(
       DockerImageNames.LOCALSTACK)
-      .withServices(SQS);
+      .withServices(SqsClient.SERVICE_NAME);
 
   @DynamicPropertySource
   private static void overrideProperties(DynamicPropertyRegistry registry) {
@@ -96,7 +95,7 @@ public class ProfileMoveListenerIntegrationTest {
     registry.add("spring.cloud.aws.credentials.access-key", localstack::getAccessKey);
     registry.add("spring.cloud.aws.credentials.secret-key", localstack::getSecretKey);
     registry.add("spring.cloud.aws.sqs.endpoint",
-        () -> localstack.getEndpointOverride(SQS).toString());
+        () -> localstack.getEndpoint().toString());
     registry.add("spring.cloud.aws.sqs.enabled", () -> true);
   }
 
@@ -121,7 +120,7 @@ public class ProfileMoveListenerIntegrationTest {
   }
 
   @Test
-  void shouldMoveAllActionsWhenProfileMove() throws JsonProcessingException {
+  void shouldMoveAllActionsWhenProfileMove() {
     ObjectId id1 = ObjectId.get();
     Action actionToMove1 = new Action(id1, ActionType.SIGN_COJ, FROM_TRAINEE_ID, null,
         PAST_DATE, FUTURE_DATE, PAST_INSTANT);
@@ -179,7 +178,7 @@ public class ProfileMoveListenerIntegrationTest {
   }
 
   @Test
-  void shouldNotMoveUnexpectedActionsWhenProfileMove() throws JsonProcessingException {
+  void shouldNotMoveUnexpectedActionsWhenProfileMove() {
     ObjectId id1 = ObjectId.get();
     Action actionToMove1 = new Action(id1, ActionType.SIGN_COJ, TO_TRAINEE_ID, null,
         PAST_DATE, FUTURE_DATE, PAST_INSTANT);

@@ -26,14 +26,10 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.testcontainers.containers.localstack.LocalStackContainer.Service.SQS;
 import static uk.nhs.tis.trainee.actions.event.Operation.LOAD;
 import static uk.nhs.tis.trainee.actions.model.ActionType.SIGN_COJ;
 import static uk.nhs.tis.trainee.actions.model.TisReferenceType.PROGRAMME_MEMBERSHIP;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import java.io.IOException;
 import java.time.Duration;
@@ -55,10 +51,13 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.containers.localstack.LocalStackContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.localstack.LocalStackContainer;
+import org.testcontainers.mongodb.MongoDBContainer;
+import software.amazon.awssdk.services.sqs.SqsClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.DockerImageNames;
 import uk.nhs.tis.trainee.actions.model.Action;
 import uk.nhs.tis.trainee.actions.model.Action.TisReferenceInfo;
@@ -79,12 +78,12 @@ class ProgrammeMembershipListenerIntegrationTest {
   @Container
   @ServiceConnection
   private static final MongoDBContainer mongoContainer = new MongoDBContainer(
-      DockerImageNames.MONGO);
+      DockerImageNames.MONGO).withReplicaSet();
 
   @Container
   private static final LocalStackContainer localstack = new LocalStackContainer(
       DockerImageNames.LOCALSTACK)
-      .withServices(SQS);
+      .withServices(SqsClient.SERVICE_NAME);
 
   @DynamicPropertySource
   private static void overrideProperties(DynamicPropertyRegistry registry) {
@@ -97,7 +96,7 @@ class ProgrammeMembershipListenerIntegrationTest {
     registry.add("spring.cloud.aws.credentials.access-key", localstack::getAccessKey);
     registry.add("spring.cloud.aws.credentials.secret-key", localstack::getSecretKey);
     registry.add("spring.cloud.aws.sqs.endpoint",
-        () -> localstack.getEndpointOverride(SQS).toString());
+        () -> localstack.getEndpoint().toString());
     registry.add("spring.cloud.aws.sqs.enabled", () -> true);
   }
 
@@ -121,7 +120,7 @@ class ProgrammeMembershipListenerIntegrationTest {
   }
 
   @Test
-  void shouldInsertAllActionsWhenProgrammeMembershipCreated() throws JsonProcessingException {
+  void shouldInsertAllActionsWhenProgrammeMembershipCreated() {
     String traineeId = UUID.randomUUID().toString();
     String eventString = """
         {
@@ -176,8 +175,7 @@ class ProgrammeMembershipListenerIntegrationTest {
   }
 
   @Test
-  void shouldInsertAllFoundationActionsWhenFoundationProgrammeMembershipCreated()
-      throws JsonProcessingException {
+  void shouldInsertAllFoundationActionsWhenFoundationProgrammeMembershipCreated() {
     String traineeId = UUID.randomUUID().toString();
     String eventString = """
         {
@@ -233,8 +231,7 @@ class ProgrammeMembershipListenerIntegrationTest {
   }
 
   @Test
-  void shouldInsertCompletedSignCojActionWhenProgrammeMembershipHasCoj()
-      throws JsonProcessingException {
+  void shouldInsertCompletedSignCojActionWhenProgrammeMembershipHasCoj() {
     String traineeId = UUID.randomUUID().toString();
     String eventString = """
         {
@@ -296,8 +293,7 @@ class ProgrammeMembershipListenerIntegrationTest {
   }
 
   @Test
-  void shouldInsertIncompleteCojActionWhenProgrammeMembershipHasNullCoj()
-      throws JsonProcessingException {
+  void shouldInsertIncompleteCojActionWhenProgrammeMembershipHasNullCoj() {
     String traineeId = UUID.randomUUID().toString();
     String eventString = """
         {
@@ -343,8 +339,7 @@ class ProgrammeMembershipListenerIntegrationTest {
   }
 
   @Test
-  void shouldCompleteSignCojActionWhenSignCojEventReceived()
-      throws JsonProcessingException {
+  void shouldCompleteSignCojActionWhenSignCojEventReceived() {
     String traineeId = UUID.randomUUID().toString();
     Action existingCojAction = new Action(null, SIGN_COJ, traineeId,
         new Action.TisReferenceInfo(PROGRAMME_MEMBERSHIP_ID, PROGRAMME_MEMBERSHIP),
