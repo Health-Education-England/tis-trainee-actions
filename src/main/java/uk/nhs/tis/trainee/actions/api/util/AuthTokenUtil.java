@@ -26,6 +26,7 @@ import java.util.Base64;
 import java.util.Map;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * A utility for authentication tokens.
@@ -34,7 +35,7 @@ public class AuthTokenUtil {
 
   private static final String TIS_ID_ATTRIBUTE = "custom:tisId";
 
-  private static final ObjectMapper mapper = new ObjectMapper();
+  private static final ObjectMapper mapper = JsonMapper.builder().build();
 
   private AuthTokenUtil() {
   }

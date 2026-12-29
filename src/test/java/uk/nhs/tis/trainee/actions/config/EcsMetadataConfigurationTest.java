@@ -21,6 +21,7 @@
 
 package uk.nhs.tis.trainee.actions.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -31,6 +32,7 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 import uk.nhs.tis.trainee.actions.config.EcsMetadataConfiguration.EcsMetadata;
@@ -47,6 +49,25 @@ class EcsMetadataConfigurationTest {
   @BeforeEach
   void setUp() {
     configuration = new EcsMetadataConfiguration();
+  }
+
+  @Test
+  void shouldNotConfigureMetadataWhenEndpointIsMissingOrEmpty() {
+    ApplicationContextRunner contextRunner = new ApplicationContextRunner()
+        .withUserConfiguration(EcsMetadataConfiguration.class);
+
+    contextRunner.run(context -> assertThat(context).doesNotHaveBean(EcsMetadata.class));
+    contextRunner.withPropertyValues("ecs.container.metadata.uri.v4=")
+        .run(context -> assertThat(context).doesNotHaveBean(EcsMetadata.class));
+  }
+
+  @Test
+  void shouldConfigureMetadataWhenEndpointIsPresent() {
+    new ApplicationContextRunner()
+        .withUserConfiguration(EcsMetadataConfiguration.class)
+        .withBean(RestTemplate.class, () -> mock(RestTemplate.class))
+        .withPropertyValues("ecs.container.metadata.uri.v4=" + ECS_METADATA_ENDPOINT)
+        .run(context -> assertThat(context).hasSingleBean(EcsMetadata.class));
   }
 
   @Test
