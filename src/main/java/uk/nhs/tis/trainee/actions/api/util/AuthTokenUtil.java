@@ -21,11 +21,12 @@
 
 package uk.nhs.tis.trainee.actions.api.util;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * A utility for authentication tokens.
@@ -34,7 +35,7 @@ public class AuthTokenUtil {
 
   private static final String TIS_ID_ATTRIBUTE = "custom:tisId";
 
-  private static final ObjectMapper mapper = new ObjectMapper();
+  private static final ObjectMapper mapper = JsonMapper.builder().build();
 
   private AuthTokenUtil() {
   }
@@ -44,9 +45,9 @@ public class AuthTokenUtil {
    *
    * @param token The token to use.
    * @return The trainee's TIS ID.
-   * @throws IOException If the token's payload was not a Map.
+   * @throws JacksonException If the token's payload cannot be deserialized as a Map.
    */
-  public static String getTraineeTisId(String token) throws IOException {
+  public static String getTraineeTisId(String token) {
     String[] tokenSections = token.split("\\.");
     byte[] payloadBytes = Base64.getUrlDecoder()
         .decode(tokenSections[1].getBytes(StandardCharsets.UTF_8));

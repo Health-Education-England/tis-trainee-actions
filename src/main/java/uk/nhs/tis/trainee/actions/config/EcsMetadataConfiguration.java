@@ -34,8 +34,8 @@ import uk.nhs.tis.trainee.actions.config.EcsMetadataConfiguration.EcsMetadata.Ta
  * Configuration for retrieval of ECS metadata.
  */
 @Configuration
-@ConditionalOnExpression("!T(org.springframework.util.StringUtils)"
-    + ".isEmpty('${ecs.container.metadata.uri.v4:}')")
+@ConditionalOnExpression("T(org.springframework.util.StringUtils)"
+    + ".hasLength('${ecs.container.metadata.uri.v4:}')")
 public class EcsMetadataConfiguration {
 
   /**

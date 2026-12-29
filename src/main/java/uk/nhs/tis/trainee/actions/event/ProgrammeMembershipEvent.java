@@ -21,8 +21,8 @@
 
 package uk.nhs.tis.trainee.actions.event;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import lombok.Getter;
+import tools.jackson.databind.JsonNode;
 import uk.nhs.tis.trainee.actions.dto.ProgrammeMembershipDto;
 
 /**

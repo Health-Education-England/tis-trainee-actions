@@ -27,15 +27,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import java.io.IOException;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 import uk.nhs.tis.trainee.actions.dto.ConditionsOfJoining;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,7 +57,7 @@ class ConditionsOfJoiningDeserializerTest {
   }
 
   @Test
-  void shouldDeserializeValidJson() throws IOException {
+  void shouldDeserializeValidJson() {
     String validJson = """
         {
           "version": "1.0",
@@ -75,7 +75,7 @@ class ConditionsOfJoiningDeserializerTest {
   }
 
   @Test
-  void shouldReturnNullWhenJsonIsNull() throws IOException {
+  void shouldReturnNullWhenJsonIsNull() {
     when(parser.getValueAsString()).thenReturn("null");
 
     ConditionsOfJoining result = deserializer.deserialize(parser, context);
@@ -84,15 +84,15 @@ class ConditionsOfJoiningDeserializerTest {
   }
 
   @Test
-  void shouldThrowExceptionForInvalidJson() throws IOException {
+  void shouldThrowExceptionForInvalidJson() {
     String invalidJson = "invalid json";
     when(parser.getValueAsString()).thenReturn(invalidJson);
 
-    assertThrows(IOException.class, () -> deserializer.deserialize(parser, context));
+    assertThrows(JacksonException.class, () -> deserializer.deserialize(parser, context));
   }
 
   @Test
-  void shouldDeserializeEmptyObject() throws IOException {
+  void shouldDeserializeEmptyObject() {
     String emptyJson = "{}";
     when(parser.getValueAsString()).thenReturn(emptyJson);
 

@@ -22,14 +22,13 @@
 
 package uk.nhs.tis.trainee.actions.dto.helpers;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import java.io.IOException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.dto.ConditionsOfJoining;
 
 /**
@@ -37,11 +36,9 @@ import uk.nhs.tis.trainee.actions.dto.ConditionsOfJoining;
  *
  * <p>This deserializes a JSON string into a ConditionsOfJoining object using Jackson.</p>
  */
-public class ConditionsOfJoiningDeserializer extends JsonDeserializer<ConditionsOfJoining> {
+public class ConditionsOfJoiningDeserializer extends ValueDeserializer<ConditionsOfJoining> {
 
-  private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-      .registerModule(new JavaTimeModule())
-      .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+  private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().build();
 
   /**
    * Deserialize a JSON string into a ConditionsOfJoining object. Note that a serialized value of
@@ -50,12 +47,13 @@ public class ConditionsOfJoiningDeserializer extends JsonDeserializer<Conditions
    * @param p    The JsonParser to read the JSON string.
    * @param ctxt The DeserializationContext.
    * @return The deserialized ConditionsOfJoining object.
-   * @throws IOException If an error occurs during deserialization.
+   * @throws JacksonException If an error occurs during deserialization.
    */
   @Override
-  public ConditionsOfJoining deserialize(JsonParser p, DeserializationContext ctxt)
-      throws IOException {
+  public ConditionsOfJoining deserialize(JsonParser p, DeserializationContext ctxt) {
     String cojString = p.getValueAsString();
-    return OBJECT_MAPPER.readValue(cojString, new TypeReference<>() {});
+
+    return OBJECT_MAPPER.readValue(cojString, new TypeReference<>() {
+    });
   }
 }

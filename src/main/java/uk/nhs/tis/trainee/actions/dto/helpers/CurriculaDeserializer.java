@@ -22,15 +22,14 @@
 
 package uk.nhs.tis.trainee.actions.dto.helpers;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import java.io.IOException;
 import java.util.List;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.dto.ProgrammeMembershipDto.CurriculumDto;
 
 /**
@@ -38,11 +37,9 @@ import uk.nhs.tis.trainee.actions.dto.ProgrammeMembershipDto.CurriculumDto;
  *
  * <p>This deserializes a JSON string into a List of CurriculumDto object using Jackson.</p>
  */
-public class CurriculaDeserializer extends JsonDeserializer<List<CurriculumDto>> {
+public class CurriculaDeserializer extends ValueDeserializer<List<CurriculumDto>> {
 
-  private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper()
-      .registerModule(new JavaTimeModule())
-      .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+  private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().build();
 
   /**
    * Deserialize a JSON string into a CurriculumDto List. Note that a serialized value of "null"
@@ -51,11 +48,10 @@ public class CurriculaDeserializer extends JsonDeserializer<List<CurriculumDto>>
    * @param p    The JsonParser to read the JSON string.
    * @param ctxt The DeserializationContext.
    * @return The deserialized CurriculumDto List.
-   * @throws IOException If an error occurs during deserialization.
+   * @throws JacksonException If an error occurs during deserialization.
    */
   @Override
-  public List<CurriculumDto> deserialize(JsonParser p, DeserializationContext ctxt)
-      throws IOException {
+  public List<CurriculumDto> deserialize(JsonParser p, DeserializationContext ctxt) {
     String curriculaString = p.getValueAsString();
     return OBJECT_MAPPER.readValue(curriculaString, new TypeReference<>() {
     });

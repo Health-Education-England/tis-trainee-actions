@@ -29,15 +29,15 @@ import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
 import uk.nhs.tis.trainee.actions.dto.ProgrammeMembershipDto.CurriculumDto;
 
 @ExtendWith(MockitoExtension.class)
@@ -57,7 +57,7 @@ class CurriculaDeserializerTest {
   }
 
   @Test
-  void shouldDeserializeValidJson() throws IOException {
+  void shouldDeserializeValidJson() {
     String validJson = """
         [
           {
@@ -90,7 +90,7 @@ class CurriculaDeserializerTest {
   }
 
   @Test
-  void shouldReturnNullWhenJsonIsNull() throws IOException {
+  void shouldReturnNullWhenJsonIsNull() {
     when(parser.getValueAsString()).thenReturn("null");
 
     List<CurriculumDto> result = deserializer.deserialize(parser, context);
@@ -99,15 +99,15 @@ class CurriculaDeserializerTest {
   }
 
   @Test
-  void shouldThrowExceptionForInvalidJson() throws IOException {
+  void shouldThrowExceptionForInvalidJson() {
     String invalidJson = "invalid json";
     when(parser.getValueAsString()).thenReturn(invalidJson);
 
-    assertThrows(IOException.class, () -> deserializer.deserialize(parser, context));
+    assertThrows(JacksonException.class, () -> deserializer.deserialize(parser, context));
   }
 
   @Test
-  void shouldDeserializeEmptyList() throws IOException {
+  void shouldDeserializeEmptyList() {
     String emptyJson = "[]";
     when(parser.getValueAsString()).thenReturn(emptyJson);
 

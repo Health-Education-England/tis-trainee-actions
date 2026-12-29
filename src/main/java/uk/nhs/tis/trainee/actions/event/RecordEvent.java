@@ -22,18 +22,16 @@
 package uk.nhs.tis.trainee.actions.event;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import lombok.Getter;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * An abstract representation of a record event.
  */
 @Getter
 public abstract class RecordEvent {
-
-  private static final String TIS_ID_FIELD = "tisId";
 
   private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
       .findAndAddModules()

@@ -26,11 +26,9 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.testcontainers.containers.localstack.LocalStackContainer.Service.SQS;
 import static uk.nhs.tis.trainee.actions.model.TisReferenceType.PROGRAMME_MEMBERSHIP;
 import static uk.nhs.tis.trainee.actions.service.ActionService.FORM_PROGRAMME_MEMBERSHIP_ID_FIELD;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import java.io.IOException;
 import java.time.Duration;
@@ -51,10 +49,13 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.containers.localstack.LocalStackContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.localstack.LocalStackContainer;
+import org.testcontainers.mongodb.MongoDBContainer;
+import software.amazon.awssdk.services.sqs.SqsClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.tis.trainee.actions.DockerImageNames;
 import uk.nhs.tis.trainee.actions.model.Action;
 import uk.nhs.tis.trainee.actions.model.ActionType;
@@ -73,12 +74,12 @@ class FormListenerIntegrationTest {
   @Container
   @ServiceConnection
   private static final MongoDBContainer mongoContainer = new MongoDBContainer(
-      DockerImageNames.MONGO);
+      DockerImageNames.MONGO).withReplicaSet();
 
   @Container
   private static final LocalStackContainer localstack = new LocalStackContainer(
       DockerImageNames.LOCALSTACK)
-      .withServices(SQS);
+      .withServices(SqsClient.SERVICE_NAME);
 
   @DynamicPropertySource
   private static void overrideProperties(DynamicPropertyRegistry registry) {
@@ -88,7 +89,7 @@ class FormListenerIntegrationTest {
     registry.add("spring.cloud.aws.credentials.access-key", localstack::getAccessKey);
     registry.add("spring.cloud.aws.credentials.secret-key", localstack::getSecretKey);
     registry.add("spring.cloud.aws.sqs.endpoint",
-        () -> localstack.getEndpointOverride(SQS).toString());
+        () -> localstack.getEndpoint().toString());
     registry.add("spring.cloud.aws.sqs.enabled", () -> true);
   }
 
@@ -113,8 +114,7 @@ class FormListenerIntegrationTest {
       formr-a | SUBMITTED
       formr-b | SUBMITTED
       """)
-  void shouldCompleteFormRActionWhenFormStatusComplete(String formType, String formStatus)
-      throws Exception {
+  void shouldCompleteFormrActionWhenFormStatusComplete(String formType, String formStatus) {
     ActionType actionType = ActionType.getFormActionType(formType);
     Action existingAction = new Action(null, actionType, TRAINEE_ID,
         new Action.TisReferenceInfo(PROGRAMME_MEMBERSHIP_ID, PROGRAMME_MEMBERSHIP),
@@ -164,8 +164,7 @@ class FormListenerIntegrationTest {
       formr-b | DRAFT
       formr-b | WITHDRAWN
       """)
-  void shouldUncompleteFormRActionWhenFormIncomplete(String formType, String formStatus)
-      throws Exception {
+  void shouldUncompleteFormrActionWhenFormIncomplete(String formType, String formStatus) {
     ActionType actionType = ActionType.getFormActionType(formType);
     Instant completedTime = Instant.now();
     Action existingAction = new Action(null, actionType, TRAINEE_ID,
